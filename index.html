@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora — Método Corto</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif}
+        body{background:linear-gradient(135deg,#1e3a5f 0%,#2c5364 100%);min-height:100vh;padding:12px;color:#333}
+        .container{max-width:740px;margin:0 auto}
+        header{text-align:center;color:white;margin-bottom:16px}
+        header h1{font-size:1.2rem;margin-bottom:4px}
+        .card{background:white;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,0.15)}
+        .card h2{font-size:1rem;color:#1e3a5f;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #e0e7ee}
+        .input-group{margin-bottom:12px}
+        .input-group label{display:block;font-weight:500;margin-bottom:4px;color:#444;font-size:0.9rem}
+        .input-group input,.input-group select{width:100%;padding:9px;border:2px solid #cbd5e1;border-radius:5px;font-size:0.95rem}
+        .opciones-tipo{display:flex;gap:10px;margin-bottom:12px}
+        .boton-tipo{flex:1;padding:10px;border:2px solid #cbd5e1;border-radius:6px;text-align:center;cursor:pointer;font-weight:500;font-size:0.85rem}
+        .boton-tipo.activo{border-color:#1e3a5f;background:#e0f2fe;color:#1e3a5f}
+        table{width:100%;border-collapse:collapse;margin:10px 0;font-size:0.8rem}
+        th,td{border:1px solid #ddd;padding:6px;text-align:center}
+        th{background:#f1f5f9;font-weight:600;color:#1e3a5f}
+        .res-final{background:#f0fdf4;border:2px solid #16a34a;border-radius:8px;padding:14px;margin-top:12px;display:none}
+        .res-final h3{font-size:0.95rem;color:#16a34a;margin-bottom:10px}
+        .fila-res{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #dcfce7}
+        .etiqueta{font-weight:500;color:#166534;font-size:0.85rem}
+        .valor{font-weight:600;color:#14532d;font-size:0.85rem}
+        .valor.grande{font-size:1rem;color:#16a34a}
+        .mensaje{margin-top:10px;padding:8px;border-radius:5px;text-align:center;font-weight:bold}
+        .ok{background:#dcfce7;color:#166534}
+        .alerta{background:#fef3c7;border-left:4px solid #f59e0b;padding:8px;margin-top:8px;color:#78350f}
+        .error{background:#fee2e2;color:#991b1b}
+        .tabla-c1{background:#f8fafc;border-radius:6px;padding:10px;margin-bottom:12px}
+        .tabla-c1 h4{font-size:0.85rem;color:#475569;margin-bottom:8px}
+        .check-si{color:#16a34a;font-weight:bold}
+        .check-no{color:#f59e0b;font-weight:bold}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📐 Calculadora — Método Corto</h1>
+            <p style="color:#ddd;font-size:0.85rem">Con tabla C₁ de referencia</p>
+        </header>
+
+        <!-- TABLA DE REFERENCIA C₁ -->
+        <div class="card tabla-c1">
+            <h4>📊 Tabla de Referencia — Valores de C₁</h4>
+            <table>
+                <thead>
+                    <tr><th>Ángulo</th><th>μ=0.15</th><th>μ=0.20</th><th>μ=0.25</th><th>μ=0.30</th><th>μ=0.35</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>180°</td><td>2.66</td><td>2.15</td><td>1.83</td><td>1.64</td><td>1.50</td></tr>
+                    <tr><td>190°</td><td>2.55</td><td>2.06</td><td>1.77</td><td>1.59</td><td>1.46</td></tr>
+                    <tr><td>200°</td><td>2.45</td><td>1.99</td><td>1.71</td><td>1.54</td><td>1.42</td></tr>
+                    <tr><td>210°</td><td>2.36</td><td>1.93</td><td>1.67</td><td>1.50</td><td>1.38</td></tr>
+                </tbody>
+            </table>
+            <p style="font-size:0.75rem;color:#666;margin-top:6px">C₂ = C₁ − 1 &nbsp;|&nbsp; k = C₂</p>
+        </div>
+
+        <!-- SELECCIÓN DE TIPO -->
+        <div class="card">
+            <h2>🔧 Tipo de Correa</h2>
+            <div class="opciones-tipo">
+                <div class="boton-tipo activo" id="btnEP" onclick="cambiarTipo('EP')">
+                    🟦 Lona (EP)<br><small>FS = 10</small>
+                </div>
+                <div class="boton-tipo" id="btnST" onclick="cambiarTipo('ST')">
+                    🟧 Cable Acero (ST)<br><small>FS = 6,9</small>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Factor de Seguridad (FS)</label>
+                <input type="number" id="fs" step="0.1" value="10">
+            </div>
+        </div>
+
+        <!-- DATOS -->
+        <div class="card">
+            <h2>📋 Datos del Transportador</h2>
+            <div class="input-group">
+                <label>Potencia del motor (HP)</label>
+                <input type="number" id="P" step="0.1" placeholder="Ej: 50">
+            </div>
+            <div class="input-group">
+                <label>Velocidad de la correa (m/s)</label>
+                <input type="number" id="v" step="0.01" placeholder="Ej: 1.5">
+            </div>
+            <div class="input-group">
+                <label>Ancho de la correa (mm)</label>
+                <input type="number" id="ancho_mm" placeholder="Ej: 650">
+            </div>
+            <div class="input-group">
+                <label>Rendimiento η</label>
+                <input type="number" id="eta" step="0.01" value="0.90">
+            </div>
+            <div class="input-group">
+                <label>Ángulo de abrazo α</label>
+                <select id="angulo">
+                    <option value="180" selected>180°</option>
+                    <option value="190">190°</option>
+                    <option value="200">200°</option>
+                    <option value="210">210°</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Coeficiente de fricción μ</label>
+                <select id="mu">
+                    <option value="0.15">0.15</option>
+                    <option value="0.20">0.20</option>
+                    <option value="0.25">0.25</option>
+                    <option value="0.30" selected>0.30</option>
+                    <option value="0.35">0.35</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- BOTÓN CALCULAR -->
+        <div style="text-align:center;margin:12px 0">
+            <button onclick="calcularTodo()" style="background:#16a34a;color:white;border:none;padding:12px 30px;border-radius:8px;font-size:1rem;font-weight:bold;cursor:pointer">🧮 CALCULAR</button>
+        </div>
+
+        <!-- CÁLCULOS -->
+        <div class="card">
+            <h2>📊 Resultados</h2>
+            <table>
+                <thead>
+                    <tr><th>Paso</th><th>Parámetro</th><th>Calculado</th><th>Tabla</th><th>✓</th></tr>
+                </thead>
+                <tbody id="tabla-cuerpo">
+                    <tr><td>1</td><td>α (rad)</td><td id="celda1">—</td><td>—</td><td>—</td></tr>
+                    <tr><td>2</td><td>C₁</td><td id="celda2">—</td><td id="celda2t">—</td><td id="celda2ok">—</td></tr>
+                    <tr><td>3</td><td>C₂ = k</td><td id="celda3">—</td><td id="celda3t">—</td><td id="celda3ok">—</td></tr>
+                    <tr><td>4</td><td>Tu (N/mm)</td><td id="celda4">—</td><td>—</td><td>—</td></tr>
+                    <tr><td>5</td><td>Mínimo req.</td><td id="celda5">—</td><td>—</td><td>—</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- RESULTADO FINAL -->
+        <div class="card res-final" id="caja-resultado">
+            <h3>✅ Recomendación</h3>
+            <div class="fila-res">
+                <span class="etiqueta">Resistencia mínima:</span>
+                <span class="valor" id="res-min">— N/mm</span>
+            </div>
+            <div class="fila-res">
+                <span class="etiqueta">Correa recomendada:</span>
+                <span class="valor grande" id="res-correa">—</span>
+            </div>
+            <div class="fila-res">
+                <span class="etiqueta">Tensión máx. permisible:</span>
+                <span class="valor" id="res-max">— N/mm</span>
+            </div>
+            <div class="fila-res">
+                <span class="etiqueta">Verificación Tu ≤ Tmáx:</span>
+                <span class="valor" id="res-verif">—</span>
+            </div>
+            <div id="caja-mensaje"></div>
+            <div id="caja-aviso"></div>
+        </div>
+    </div>
+
+    <script>
+        // LISTAS COMPLETAS
+        const EP = [100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600];
+        const ST = [630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000];
+        
+        // TABLA C₁
+        const TABLA_C1 = {
+            180: { 0.15: 2.66, 0.20: 2.15, 0.25: 1.83, 0.30: 1.64, 0.35: 1.50 },
+            190: { 0.15: 2.55, 0.20: 2.06, 0.25: 1.77, 0.30: 1.59, 0.35: 1.46 },
+            200: { 0.15: 2.45, 0.20: 1.99, 0.25: 1.71, 0.30: 1.54, 0.35: 1.42 },
+            210: { 0.15: 2.36, 0.20: 1.93, 0.25: 1.67, 0.30: 1.50, 0.35: 1.38 }
+        };
+        
+        let tipo = 'EP';
+        const FS_DEF = { EP: 10, ST: 6.9 };
+
+        // CAMBIAR TIPO DE CORREA
+        function cambiarTipo(t){
+            // Cambiar visual
+            document.getElementById('btnEP').classList.remove('activo');
+            document.getElementById('btnST').classList.remove('activo');
+            if(t === 'EP'){
+                document.getElementById('btnEP').classList.add('activo');
+            } else {
+                document.getElementById('btnST').classList.add('activo');
+            }
+            
+            // Cambiar FS
+            const fsActual = parseFloat(document.getElementById('fs').value);
+            if(fsActual === FS_DEF[tipo] || fsActual === FS_DEF[t]){
+                document.getElementById('fs').value = FS_DEF[t];
+            }
+            
+            tipo = t;
+        }
+
+        // CALCULAR TODO
+        function calcularTodo(){
+            // LEER DATOS
+            const P = parseFloat(document.getElementById('P').value);
+            const v = parseFloat(document.getElementById('v').value);
+            const ancho_mm = parseFloat(document.getElementById('ancho_mm').value);
+            const eta = parseFloat(document.getElementById('eta').value);
+            const angulo = parseInt(document.getElementById('angulo').value);
+            const mu = parseFloat(document.getElementById('mu').value);
+            const FS = parseFloat(document.getElementById('fs').value);
+
+            // VALIDAR
+            if(!P || !v || !ancho_mm || !eta || !angulo || !mu || !FS){
+                alert('⚠️ Completa todos los datos por favor');
+                return;
+            }
+
+            // PASO 1: Ángulo en radianes
+            const ancho_m = ancho_mm / 1000;
+            const rad = angulo * Math.PI / 180;
+
+            // PASO 2: Cálculo por FÓRMULA
+            const k = 1 / (Math.exp(mu * rad) - 1);
+            const C1_formula = 1 + k;
+            const C2_formula = k;
+
+            // Valor desde TABLA
+            const C1_tabla = TABLA_C1[angulo][mu];
+            const C2_tabla = C1_tabla - 1;
+
+            // Comparar
+            const ok1 = Math.abs(C1_formula - C1_tabla) < 0.03;
+            const ok2 = Math.abs(C2_formula - C2_tabla) < 0.03;
+            const simbolo1 = ok1 ? '<span class="check-si">✓</span>' : '<span class="check-no">≈</span>';
+            const simbolo2 = ok2 ? '<span class="check-si">✓</span>' : '<span class="check-no">≈</span>';
+
+            // PASO 4: Tensión Tu
+            const Tu = C1_formula * P * eta * (76.04 / v) * (9.81 / (ancho_m * 1000));
+
+            // PASO 5: Resistencia mínima
+            const minReq = Tu * FS;
+
+            // ELEGIR CORREA
+            const lista = tipo === 'EP' ? EP : ST;
+            let correa, aviso = '';
+
+            if(minReq <= lista[0]){
+                correa = lista[0];
+                aviso = '<div class="alerta">⚠️ Valor menor que la correa más chica. Se recomienda ' + tipo + ' ' + correa + '</div>';
+            } else if(minReq > lista[lista.length - 1]){
+                correa = lista[lista.length - 1];
+                aviso = '<div class="alerta">⚠️ Valor mayor que la correa más grande (' + tipo + ' ' + correa + '). Verifica tus datos.</div>';
+            } else {
+                correa = lista.find(function(e){ return e >= minReq; });
+                aviso = '';
+            }
+
+            // Tensión máxima permisible
+            const maxPerm = correa / FS;
+
+            // Verificación
+            let mensaje, clase;
+            if(Tu <= maxPerm){
+                mensaje = '✅ CORRECTO — La correa cumple';
+                clase = 'ok';
+            } else {
+                mensaje = '❌ INCORRECTO — Necesitas una correa más fuerte';
+                clase = 'error';
+            }
+
+            // MOSTRAR RESULTADOS
+            document.getElementById('celda1').textContent = rad.toFixed(4) + ' rad';
+            document.getElementById('celda2').textContent = C1_formula.toFixed(4);
+            document.getElementById('celda2t').textContent = C1_tabla.toFixed(2);
+            document.getElementById('celda2ok').innerHTML = simbolo1;
+            document.getElementById('celda3').textContent = C2_formula.toFixed(4);
+            document.getElementById('celda3t').textContent = C2_tabla.toFixed(2);
+            document.getElementById('celda3ok').innerHTML = simbolo2;
+            document.getElementById('celda4').textContent = Tu.toFixed(4) + ' N/mm';
+            document.getElementById('celda5').textContent = minReq.toFixed(2) + ' N/mm';
+
+            document.getElementById('res-min').textContent = minReq.toFixed(2) + ' N/mm';
+            document.getElementById('res-correa').textContent = tipo + ' ' + correa;
+            document.getElementById('res-max').textContent = maxPerm.toFixed(2) + ' N/mm';
+            document.getElementById('res-verif').textContent = Tu.toFixed(4) + ' ≤ ' + maxPerm.toFixed(2);
+            document.getElementById('caja-mensaje').innerHTML = '<div class="mensaje ' + clase + '">' + mensaje + '</div>';
+            document.getElementById('caja-aviso').innerHTML = aviso;
+
+            document.getElementById('caja-resultado').style.display = 'block';
+        }
+    </script>
+</body>
+  </html>
+  
